@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamShield AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="container">
+        <h1>ScamShield AI</h1>
+        <p>Check an English SMS-style message for signs of spam.</p>
+
+        <section class="card">
+            <label for="message">Paste a message</label>
+            <textarea id="message" rows="7" maxlength="5000"
+                placeholder="Do not include OTPs, passwords or bank details."></textarea>
+            <button type="button" id="analyse-button">Analyse</button>
+        </section>
+
+                <section class="card" id="result" aria-live="polite" hidden>
+            <h2 id="prediction"></h2>
+            <p id="score"></p>
+            <p id="note"></p>
+
+            <div id="details" hidden>
+                <h3>Your message</h3>
+                <p id="preview" class="message-preview"></p>
+
+                <h3>Warning sign checks (fixed rules)</h3>
+                <p>These do not change the model score.</p>
+                <ul id="warnings"></ul>
+
+                <h3>Words that pushed the score up</h3>
+                <p>From the model. These are not percentages or proof of a scam.</p>
+                <ul id="spam-words"></ul>
+
+                <h3>Words that pushed the score down</h3>
+                <ul id="ham-words"></ul>
+
+                <h3>Safety advice</h3>
+                <ul>
+                    <li>Do not share OTPs, PINs, passwords or CVV numbers.</li>
+                    <li>Avoid links and phone numbers in unexpected messages.</li>
+                    <li>Verify using the official app, website or number that you find yourself.</li>
+                    <li>If you lost money or shared bank details, contact your bank immediately and report it to your official cybercrime service.</li>
+                </ul>
+            </div>
+        </section>
+
+                <section class="card">
+            <h2>Dashboard</h2>
+            <p id="dashboard-status" aria-live="polite"></p>
+
+            <div class="stats">
+                <p>Total scans<strong id="total-count">0</strong></p>
+                <p>Suspicious<strong id="suspicious-count">0</strong></p>
+                <p>Predicted legitimate<strong id="legitimate-count">0</strong></p>
+            </div>
+
+            <p>Suspicious</p>
+            <div class="bar"><div id="suspicious-bar" class="red-bar"></div></div>
+            <p>Predicted legitimate</p>
+            <div class="bar"><div id="legitimate-bar" class="blue-bar"></div></div>
+
+            <h3>Recent scans</h3>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr><th>Time</th><th>Message</th><th>Result</th><th>Score</th></tr>
+                    </thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+        </section>
+                <section class="card">
+            <h2>URL Checker</h2>
+            <label for="url-input">Paste a web address (do not open it)</label>
+            <input type="text" id="url-input" maxlength="2000">
+            <button type="button" id="url-button">Check URL</button>
+
+            <div id="url-result" aria-live="polite" hidden>
+                <h3 id="url-title"></h3>
+                <ul id="url-signs"></ul>
+                <p>This checks only the address text. It cannot confirm that a site is safe.</p>
+            </div>
+        </section>
+        <p class="disclaimer">
+            This tool can make mistakes. Verify requests through official
+            contact details that you find yourself.
+        </p>
+    </main>
+
+    <script src="/static/script.js"></script>
+    <script src="/static/dashboard.js"></script>
+    <script src="/static/url.js"></script>
+</body>
+</html>
