@@ -4,6 +4,12 @@ An explainable SMS spam detection web app with a rule-based URL checker.
 
 It flags messages that look like spam. It cannot confirm that a message is a scam, or that it is safe.
 
+## Live demo
+
+https://scamshield-ai-3bhm.onrender.com/
+
+It runs on Render's free plan and sleeps when unused, so the first load can take 50 seconds or more. Use made-up examples only. This is a demo, not a safety guarantee.
+
 ## Screenshots
 
 ### Message analysis and explanation
