@@ -98,6 +98,14 @@ python -m venv venv
 
 5. Open http://127.0.0.1:5000 in your browser. Press Ctrl + C in PowerShell to stop the app.
 
+## Online demo mode
+
+Setting the environment variable `PUBLIC_DEMO` to `1` turns off saving scans and the history address, and hides the dashboard.
+
+In both modes, the app accepts up to 30 POST checks per minute, shared by all users of one running app process. This is a basic limit, not full protection against abuse. It resets when the app restarts.
+
+`get_data.py` downloads the dataset from UCI, for use when setting up a server. `gunicorn` is listed in the requirements to run the app on a Linux host.
+
 ## API
 
 | Method | Address | Purpose |
@@ -115,10 +123,10 @@ python -m venv venv
 - Word influence shows learned patterns, not understanding or proof.
 - The URL checker does not visit sites or check lists of known bad links.
 - Hiding private details is incomplete. Names, passwords and details in links may be saved.
-- This is a local project. It has no user accounts, so anyone who can reach the app can see the scan history. It runs in debug mode and must not be deployed publicly as it is.
+- There are no user accounts. In local mode, anyone who can reach the app can see the scan history. Never expose local debug mode publicly. An online demo must use `PUBLIC_DEMO=1` and a production server such as Gunicorn. In the online demo, submitted text is still sent to the hosting server.
 
 ## Possible improvements
 
 - Evaluate on newer and more varied scam messages
 - Add automated tests
-- Add user accounts and private history before public deployment
+- Add user accounts and private history before offering history online

@@ -10,6 +10,9 @@
     <main class="container">
         <h1>ScamShield AI</h1>
         <p>Check an English SMS-style message for signs of spam.</p>
+                {% if public_demo %}
+        <p><strong>Online demo:</strong> Your text is sent to a hosted server for checking. This app does not save it to scan history. Use made-up examples only.</p>
+        {% endif %}
 
         <section class="card">
             <label for="message">Paste a message</label>
@@ -48,7 +51,7 @@
             </div>
         </section>
 
-                <section class="card">
+                <section class="card" {% if public_demo %}hidden{% endif %}></section>
             <h2>Dashboard</h2>
             <p id="dashboard-status" aria-live="polite"></p>
 

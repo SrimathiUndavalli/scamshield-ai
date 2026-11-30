@@ -1,20 +1,57 @@
+import threading
+import time
+from collections import deque
+import os
 from pathlib import Path
 
 import joblib
 from flask import Flask, jsonify, render_template, request
+
+from database import create_table, get_history, save_scan
 from explainer import explain_words, find_warning_signs
 from url_checker import check_url
-from database import create_table, get_history, save_scan
+
 app = Flask(__name__)
+
+# Online demo mode turns off saving and history
+PUBLIC_DEMO = os.environ.get("PUBLIC_DEMO") == "1"
 
 # Load the trained model once, when the app starts
 MODEL_PATH = Path(__file__).parent / "model" / "scam_model.joblib"
 model = joblib.load(MODEL_PATH)
-create_table()
 
+if not PUBLIC_DEMO:
+    create_table()
+
+
+# Basic speed limit, shared by all visitors
+app.config["MAX_CONTENT_LENGTH"] = 64 * 1024  # largest request: 64 KB
+MAX_CHECKS_PER_MINUTE = 30
+recent_checks = deque()
+limit_lock = threading.Lock()
+
+
+@app.before_request
+def limit_requests():
+    if request.method != "POST":
+        return None
+
+    with limit_lock:
+        now = time.monotonic()
+
+        # Forget checks older than 60 seconds
+        while recent_checks and now - recent_checks[0] > 60:
+            recent_checks.popleft()
+
+        if len(recent_checks) >= MAX_CHECKS_PER_MINUTE:
+            return jsonify({"error": "Too many checks. Wait a minute and try again."}), 429
+
+        recent_checks.append(now)
+
+    return None
 @app.route("/")
 def home():
-    return render_template("index.html")
+    return render_template("index.html", public_demo=PUBLIC_DEMO)
 
 
 @app.route("/api/analyse", methods=["POST"])
@@ -43,18 +80,18 @@ def analyse():
     else:
         result = "Predicted Legitimate"
 
-    save_scan(message, result, round(float(spam_score) * 100, 1))
+    if not PUBLIC_DEMO:
+        save_scan(message, result, round(float(spam_score) * 100, 1))
+
     return jsonify({
         "prediction": result,
         "risk_score": round(float(spam_score) * 100, 1),
         "note": "This is a model estimate, not a guarantee of safety.",
-                "word_influence": explain_words(model, message),
+        "word_influence": explain_words(model, message),
         "warning_signs": find_warning_signs(message),
     })
 
-@app.route("/api/history")
-def history():
-    return jsonify(get_history())
+
 @app.route("/api/check-url", methods=["POST"])
 def check_url_route():
     data = request.get_json(silent=True)
@@ -73,5 +110,15 @@ def check_url_route():
         return jsonify({"error": "Enter a valid web address."}), 400
 
     return jsonify(report)
+
+
+@app.route("/api/history")
+def history():
+    if PUBLIC_DEMO:
+        return jsonify({"error": "History is turned off."}), 404
+
+    return jsonify(get_history())
+
+
 if __name__ == "__main__":
     app.run(debug=True)
